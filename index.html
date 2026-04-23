@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Let Me Highspot That For You</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f5f5f2;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .lmhsty-wrap {
+      min-height: 420px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 5vw;
+    }
+
+    .lmhsty-logo {
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #888780;
+      margin-bottom: 2rem;
+    }
+
+    .lmhsty-logo span { color: #1D9E75; }
+
+    .lmhsty-input-row {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      max-width: 720px;
+      margin-bottom: 1rem;
+    }
+
+    .lmhsty-input {
+      flex: 1;
+      padding: 10px 14px;
+      font-size: 15px;
+      font-family: 'DM Sans', sans-serif;
+      border: 1.5px solid #b4b2a9;
+      border-radius: 8px;
+      background: #fff;
+      color: #2c2c2a;
+      outline: none;
+    }
+
+    .lmhsty-input:focus { border-color: #1D9E75; }
+
+    .lmhsty-btn {
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: 'DM Sans', sans-serif;
+      background: #1D9E75;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+
+    .lmhsty-btn:hover { background: #0F6E56; }
+    .lmhsty-btn:disabled { background: #d3d1c7; cursor: default; }
+
+    .lmhsty-stage {
+      width: 100%;
+      max-width: 720px;
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+    }
+
+    .lmhsty-terminal {
+      width: 100%;
+      background: #f1efe8;
+      border: 0.5px solid #d3d1c7;
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      color: #5f5e5a;
+      min-height: 56px;
+      display: none;
+      white-space: pre-wrap;
+    }
+
+    .lmhsty-terminal.visible { display: block; }
+
+    .lmhsty-cursor {
+      display: inline-block;
+      width: 8px;
+      height: 14px;
+      background: #1D9E75;
+      vertical-align: middle;
+      margin-left: 2px;
+      animation: blink 0.7s step-end infinite;
+    }
+
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .lmhsty-quip {
+      font-size: 14px;
+      color: #5f5e5a;
+      text-align: center;
+      font-style: italic;
+      display: none;
+      max-width: 600px;
+    }
+
+    .lmhsty-quip.visible { display: block; }
+
+    .lmhsty-go-btn {
+      display: none;
+      padding: 11px 28px;
+      font-size: 15px;
+      font-weight: 500;
+      font-family: 'DM Sans', sans-serif;
+      background: #1D9E75;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s;
+      text-decoration: none;
+    }
+
+    .lmhsty-go-btn.visible { display: block; }
+    .lmhsty-go-btn:hover { background: #0F6E56; }
+
+    .lmhsty-subtitle {
+      font-size: 12px;
+      color: #888780;
+      margin-top: 0.25rem;
+      text-align: center;
+    }
+
+    @media (min-width: 900px) {
+      .lmhsty-input-row,
+      .lmhsty-stage { max-width: min(80vw, 900px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="lmhsty-wrap">
+    <div class="lmhsty-logo">Let me <span>Highspot</span> that for you</div>
+    <div class="lmhsty-input-row">
+      <input class="lmhsty-input" id="hs-query" type="text" placeholder="What couldn't you be bothered to search?" autocomplete="off" />
+      <button class="lmhsty-btn" id="hs-submit" onclick="startShow()">Search</button>
+    </div>
+    <div class="lmhsty-subtitle">For when it's faster to send this link than sigh audibly.</div>
+    <div class="lmhsty-stage">
+      <div class="lmhsty-terminal" id="hs-terminal"><span id="hs-typed"></span><span class="lmhsty-cursor" id="hs-cursor" style="display:none"></span></div>
+      <div class="lmhsty-quip" id="hs-quip"></div>
+      <a class="lmhsty-go-btn" id="hs-go" href="#">Take me there</a>
+    </div>
+  </div>
+
+  <script>
+    const quips = [
+      "Apparently, we have a whole knowledge base for this.",
+      "Spoiler: it was there the whole time.",
+      "No carrier pigeons were harmed in finding this.",
+      "This search took 4 seconds. Just saying.",
+      "It was always there. Waiting. Patiently.",
+      "Found it! (It was always findable.)",
+      "Highspot: the place where answers live, unbothered.",
+      "Turns out 'have you checked Highspot?' was valid advice.",
+      "Knowledge base 1, Slack message 0.",
+    ];
+
+    function buildUrl(q) {
+      return 'https://smartsheet.highspot.com/search?q=' + q.trim().replace(/\s+/g, '+');
+    }
+
+    function startShow() {
+      const input = document.getElementById('hs-query');
+      const q = input.value.trim();
+      if (!q) { input.focus(); return; }
+
+      document.getElementById('hs-submit').disabled = true;
+      input.disabled = true;
+
+      const terminal = document.getElementById('hs-terminal');
+      const typed = document.getElementById('hs-typed');
+      const cursor = document.getElementById('hs-cursor');
+      const quipEl = document.getElementById('hs-quip');
+      const goBtn = document.getElementById('hs-go');
+
+      terminal.classList.add('visible');
+      quipEl.classList.remove('visible');
+      goBtn.classList.remove('visible');
+      typed.textContent = '';
+      cursor.style.display = 'inline-block';
+
+      const steps = [
+        { delay: 300,  text: '> opening Highspot...' },
+        { delay: 900,  text: '\n> navigating to search bar...' },
+        { delay: 1800, text: '\n> typing "' + q + '"...' },
+        { delay: 2800, text: '\n> pressing Enter...' },
+        { delay: 3500, text: '\n> results found. (see? easy.)' },
+      ];
+
+      let fullText = '';
+      steps.forEach(step => {
+        setTimeout(() => {
+          fullText += step.text;
+          typed.textContent = fullText;
+        }, step.delay);
+      });
+
+      setTimeout(() => {
+        cursor.style.display = 'none';
+        quipEl.textContent = quips[Math.floor(Math.random() * quips.length)];
+        quipEl.classList.add('visible');
+        goBtn.href = buildUrl(q);
+        goBtn.target = '_blank';
+        goBtn.classList.add('visible');
+      }, 4200);
+    }
+
+    document.getElementById('hs-query').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') startShow();
+    });
+  </script>
+</body>
+</html>
