@@ -154,9 +154,81 @@
       text-align: center;
     }
 
+    .lmhsty-divider {
+      width: 100%;
+      max-width: 720px;
+      border: none;
+      border-top: 0.5px solid #d3d1c7;
+      margin: 2rem 0 1.5rem;
+    }
+
+    .lmhsty-link-section {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .lmhsty-link-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #888780;
+    }
+
+    .lmhsty-link-row {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .lmhsty-link-output {
+      display: none;
+      gap: 10px;
+      width: 100%;
+      align-items: center;
+    }
+
+    .lmhsty-url-display {
+      flex: 1;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-family: 'Space Mono', monospace;
+      border: 0.5px solid #d3d1c7;
+      border-radius: 8px;
+      background: #f1efe8;
+      color: #5f5e5a;
+      outline: none;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .lmhsty-copy-btn {
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: 'DM Sans', sans-serif;
+      background: transparent;
+      color: #1D9E75;
+      border: 1px solid #1D9E75;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .lmhsty-copy-btn:hover { background: #1D9E75; color: #fff; }
+
     @media (min-width: 900px) {
       .lmhsty-input-row,
-      .lmhsty-stage { max-width: min(80vw, 900px); }
+      .lmhsty-stage,
+      .lmhsty-divider,
+      .lmhsty-link-section { max-width: min(80vw, 900px); }
     }
   </style>
 </head>
@@ -172,6 +244,20 @@
       <div class="lmhsty-terminal" id="hs-terminal"><span id="hs-typed"></span><span class="lmhsty-cursor" id="hs-cursor" style="display:none"></span></div>
       <div class="lmhsty-quip" id="hs-quip"></div>
       <a class="lmhsty-go-btn" id="hs-go" href="#">Take me there</a>
+    </div>
+
+    <hr class="lmhsty-divider" id="hs-divider" />
+
+    <div class="lmhsty-link-section" id="hs-link-section">
+      <div class="lmhsty-link-label">Generate a shareable link</div>
+      <div class="lmhsty-link-row">
+        <input class="lmhsty-input" id="hs-link-input" type="text" placeholder="e.g. security packet" autocomplete="off" />
+        <button class="lmhsty-btn" onclick="generateLink()">Generate</button>
+      </div>
+      <div class="lmhsty-link-output" id="hs-link-output">
+        <input class="lmhsty-url-display" id="hs-generated-url" type="text" readonly />
+        <button class="lmhsty-copy-btn" id="hs-copy-btn" onclick="copyLink()">Copy</button>
+      </div>
     </div>
   </div>
 
@@ -238,9 +324,51 @@
       }, 4200);
     }
 
+    function generateLink() {
+      const q = document.getElementById('hs-link-input').value.trim();
+      if (!q) { document.getElementById('hs-link-input').focus(); return; }
+      const base = window.location.origin + window.location.pathname;
+      const url = base + '?q=' + q.replace(/\s+/g, '+');
+      document.getElementById('hs-generated-url').value = url;
+      document.getElementById('hs-link-output').style.display = 'flex';
+    }
+
+    function copyLink() {
+      const el = document.getElementById('hs-generated-url');
+      const btn = document.getElementById('hs-copy-btn');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(el.value).then(() => {
+          btn.textContent = 'Copied!';
+          setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+      } else {
+        el.select();
+        el.setSelectionRange(0, 99999);
+        document.execCommand('copy');
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = 'Copy', 2000);
+      }
+    }
+
     document.getElementById('hs-query').addEventListener('keydown', function(e) {
       if (e.key === 'Enter') startShow();
     });
+
+    document.getElementById('hs-link-input').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') generateLink();
+    });
+
+    // Auto-run if ?q= param is present (works on GitHub Pages)
+    (function() {
+      const params = new URLSearchParams(window.location.search);
+      const preload = params.get('q');
+      if (preload) {
+        document.getElementById('hs-query').value = preload;
+        document.getElementById('hs-divider').style.display = 'none';
+        document.getElementById('hs-link-section').style.display = 'none';
+        setTimeout(startShow, 600);
+      }
+    })();
   </script>
 </body>
 </html>
